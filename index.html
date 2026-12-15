@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="km" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BLACK COFFEE | QR Menu & Telegram Ordering</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Kantumruy Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Kantumruy Pro"', 'sans-serif'],
+            khmer: ['"Kantumruy Pro"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            espresso: {
+              950: '#090807',
+              900: '#120F0D',
+              850: '#171310',
+              800: '#1E1915',
+              700: '#2D251F',
+              600: '#3E332B',
+            },
+            gold: {
+              400: '#F6C76E',
+              500: '#E2A84B',
+              600: '#C4892E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Kantumruy Pro', sans-serif;
+      background-color: #090807;
+      color: #F7F4F0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .glass-header {
+      background: rgba(18, 15, 13, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    #store-qr-box img,
+    #store-qr-box canvas,
+    #aba-modal-qr img,
+    #aba-modal-qr canvas,
+    #aba-mini-qr-desktop img,
+    #aba-mini-qr-desktop canvas,
+    #aba-mini-qr-mobile img,
+    #aba-mini-qr-mobile canvas {
+      margin: 0 auto;
+      border-radius: 0.5rem;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { border-color: rgba(244, 63, 94, 0.95); }
+      50% { border-color: rgba(244, 63, 94, 0.3); }
+    }
+    .error-ring {
+      animation: pulseBorder 1.2s ease-in-out 2;
+      border-color: #f43f5e !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-28 lg:pb-10 selection:bg-gold-500 selection:text-espresso-950">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[120] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-3">
+    <div class="bg-espresso-800 border border-gold-500/40 text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-2 text-xs sm:text-sm font-medium">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0"></i>
+      <span id="toast-msg" class="font-khmer">បានចម្លងរួចរាល់!</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- STICKY HEADER (Clean Header - No Promotional Banner)      -->
+  <!-- ========================================================= -->
+  <header class="sticky top-0 z-30 glass-header border-b border-espresso-700/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-espresso-950 shadow-lg shadow-gold-500/20 shrink-0">
+          <i data-lucide="coffee" class="w-6 h-6 stroke-[2.4]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-none">BLACK COFFEE</h1>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> OPEN
+            </span>
+          </div>
+          <p class="text-xs text-stone-400 mt-1 font-medium tracking-wide">QR Menu &amp; Telegram Ordering</p>
+        </div>
+      </div>
+
+      <!-- Header Right Actions: QR ហាង + Mobile Cart Trigger -->
+      <div class="flex items-center gap-2.5">
+        <button 
+          type="button"
+          onclick="openStoreQrModal()" 
+          class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-espresso-800 hover:bg-espresso-700 active:scale-95 border border-gold-500/35 text-gold-400 text-xs font-bold transition shadow-md"
+        >
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <span class="font-khmer">QR ហាង</span>
+        </button>
+
+        <!-- Mobile Cart Trigger Badge -->
+        <button 
+          type="button"
+          onclick="openMobileCheckoutDrawer()" 
+          class="lg:hidden relative flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 active:scale-95 text-espresso-950 text-xs font-extrabold transition shadow-md"
+          aria-label="Open Cart"
+        >
+          <i data-lucide="shopping-bag" class="w-4 h-4 stroke-[2.4]"></i>
+          <span id="mobile-header-badge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================= -->
+  <!-- MAIN RESPONSIVE SPLIT-SCREEN WORKSPACE (62% / 38%)        -->
+  <!-- ========================================================= -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5">
+    <div class="flex flex-col lg:flex-row items-start gap-6">
+      
+      <!-- LEFT COLUMN (62% on lg+): Search, Category Filter Pills, Drink Cards Grid -->
+      <section class="w-full lg:w-[62%] space-y-4">
+        <!-- Search + Categories Bar -->
+        <div class="bg-espresso-900/90 border border-espresso-700/80 rounded-2xl p-3.5 space-y-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-stone-500 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input 
+              id="search-input" 
+              type="text" 
+              oninput="handleSearch(this.value)"
+              placeholder="ស្វែងរកកាហ្វេ ឬ ភេសជ្ជៈ... (Search coffee, matcha, tea, refreshers)" 
+              class="w-full bg-espresso-800 border border-espresso-700 focus:border-gold-500 rounded-xl pl-10 pr-4 py-2.5 text-xs sm:text-sm text-white placeholder-stone-500 outline-none transition font-khmer"
+            />
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Section Header -->
+        <div class="flex items-center justify-between px-1">
+          <h2 id="menu-heading" class="text-sm sm:text-base font-bold text-stone-100 font-khmer flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-gold-400"></i>
+            <span>ទាំងអស់ (All Menu)</span>
+          </h2>
+          <span id="menu-count-badge" class="text-xs text-stone-400 font-khmer">10 មុខ</span>
+        </div>
+
+        <!-- Drink Cards Grid -->
+        <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Empty Search State -->
+        <div id="empty-search-state" class="hidden text-center py-14 px-4 bg-espresso-900/60 border border-espresso-800 rounded-2xl">
+          <i data-lucide="cup-soda" class="w-10 h-10 text-stone-600 mx-auto mb-2.5"></i>
+          <p class="text-sm font-bold text-stone-300 font-khmer">រកមិនឃើញភេសជ្ជៈដែលអ្នកស្វែងរកទេ</p>
+          <p class="text-xs text-stone-500 mt-1 font-khmer">សូមសាកល្បងស្វែងរកឈ្មោះភេសជ្ជៈផ្សេងទៀត</p>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN (38% on lg+): Sticky Full-Height Cart & Checkout Panel -->
+      <aside class="hidden lg:flex lg:w-[38%] sticky top-[5.25rem] h-[calc(100vh-6.25rem)] bg-espresso-900 border border-espresso-700/90 rounded-3xl flex-col overflow-hidden shadow-2xl">
+        <!-- Desktop Panel Header -->
+        <div class="px-5 py-4 border-b border-espresso-800 bg-espresso-850 flex items-center justify-between shrink-0">
+          <div>
+            <h2 class="text-base font-extrabold text-white font-khmer flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-gold-400"></i>
+              <span>កន្ត្រកកុម្ម៉ង់ &amp; ទូទាត់</span>
+            </h2>
+            <p class="text-[11px] text-stone-400 font-khmer mt-0.5">បំពេញព័ត៌មានខាងក្រោមដើម្បីផ្ញើចូល Telegram</p>
+          </div>
+          <button id="desktop-clear-cart-btn" type="button" onclick="clearCart()" class="hidden text-xs text-rose-400 hover:text-rose-300 font-khmer flex items-center gap-1 transition">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>សម្អាត</span>
+          </button>
+        </div>
+
+        <!-- Desktop Scrollable Cart & Checkout Body -->
+        <div id="desktop-checkout-container" class="flex-1 overflow-y-auto p-5 space-y-5">
+          <!-- Populated dynamically with shared checkout form -->
+        </div>
+
+        <!-- Desktop Sticky Submit Footer -->
+        <div id="desktop-submit-footer" class="hidden p-4 border-t border-espresso-800 bg-espresso-900 shrink-0">
+          <button 
+            id="desktop-submit-btn"
+            type="button"
+            onclick="handleCheckoutProceed('desktop')" 
+            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 hover:brightness-105 active:scale-[0.99] text-espresso-950 font-extrabold text-xs xl:text-sm flex items-center justify-center gap-2 shadow-xl shadow-gold-500/20 transition font-khmer"
+          >
+            <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+            <span>បន្តទៅបង់ប្រាក់ ABA &amp; ផ្ញើចូល Telegram</span>
+          </button>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MOBILE FLOATING BOTTOM CART BAR                           -->
+  <!-- ========================================================= -->
+  <div id="mobile-floating-bar" class="lg:hidden fixed bottom-4 left-0 right-0 z-30 px-4 transition-all duration-300 transform translate-y-28 opacity-0 pointer-events-none">
+    <div class="max-w-xl mx-auto">
+      <button 
+        type="button"
+        onclick="openMobileCheckoutDrawer()" 
+        class="w-full bg-gradient-to-r from-gold-500 to-gold-400 text-espresso-950 rounded-2xl p-3.5 shadow-2xl shadow-gold-500/25 flex items-center justify-between active:scale-[0.99] transition"
+      >
+        <div class="flex items-center gap-3">
+          <div id="mobile-bar-count" class="w-9 h-9 rounded-xl bg-espresso-950 text-gold-400 flex items-center justify-center font-extrabold text-sm">
+            0
+          </div>
+          <div class="text-left">
+            <div class="text-xs font-extrabold font-khmer">មើលកន្ត្រក &amp; ទូទាត់ប្រាក់</div>
+            <div class="text-[11px] text-espresso-900 font-semibold font-khmer">ចុចដើម្បីបំពេញឈ្មោះ និងផ្ញើចូល Telegram</div>
+          </div>
+        </div>
+        <div class="text-right">
+          <div id="mobile-bar-usd" class="text-base font-extrabold leading-none">$0.00</div>
+          <div id="mobile-bar-khr" class="text-[11px] font-bold text-espresso-900 mt-0.5">0 ៛</div>
+        </div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 1: DRINK CUSTOMIZATION MODAL                        -->
+  <!-- ========================================================= -->
+  <div id="customize-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeCustomizeModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm transition-opacity"></div>
+    <div class="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none p-0 sm:p-4">
+      <div class="pointer-events-auto w-full sm:max-w-lg bg-espresso-900 border-t sm:border border-espresso-700 rounded-t-3xl sm:rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+        
+        <!-- Drink Image & Title Banner -->
+        <div class="relative h-44 bg-espresso-800 shrink-0">
+          <img id="custom-drink-img" src="" alt="Drink" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/600x400/1E1915/E2A84B?text=Black+Coffee'">
+          <div class="absolute inset-0 bg-gradient-to-t from-espresso-900 via-espresso-900/40 to-transparent"></div>
+          <button type="button" onclick="closeCustomizeModal()" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-espresso-950/85 text-white hover:bg-espresso-800 flex items-center justify-center transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+          <div class="absolute bottom-3 left-5 right-5 flex items-end justify-between gap-2">
+            <div>
+              <h3 id="custom-drink-name-kh" class="text-lg font-extrabold text-white font-khmer leading-tight">កាហ្វេទឹកដោះគោទឹកត្នោត</h3>
+              <p id="custom-drink-name-en" class="text-xs text-stone-300 font-medium">Khmer Palm Sugar Latte</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="custom-drink-price-usd" class="text-lg font-extrabold text-gold-400 block leading-none">$2.50</span>
+              <span id="custom-drink-price-khr" class="text-[11px] text-stone-300 font-semibold">10,300 ៛</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customization Scrollable Options -->
+        <div class="p-5 space-y-5 overflow-y-auto">
+          <p id="custom-drink-desc" class="text-xs text-stone-400 font-khmer leading-relaxed -mt-1"></p>
+
+          <!-- 1. កម្រិតស្ករ (Sugar Level) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-white font-khmer flex items-center gap-1.5">
+                <i data-lucide="droplet" class="w-3.5 h-3.5 text-gold-400"></i>
+                <span>កម្រិតស្ករ (Sugar Level)</span>
+              </label>
+              <span class="text-[11px] text-gold-400 font-khmer">ជ្រើសរើស 1</span>
+            </div>
+            <div id="sugar-options-grid" class="grid grid-cols-5 gap-1.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- 2. កម្រិតទឹកកក (Ice Level) -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-white font-khmer flex items-center gap-1.5">
+                <i data-lucide="snowflake" class="w-3.5 h-3.5 text-sky-400"></i>
+                <span>កម្រិតទឹកកក (Ice Level)</span>
+              </label>
+              <span class="text-[11px] text-gold-400 font-khmer">ជ្រើសរើស 1</span>
+            </div>
+            <div id="ice-level-grid" class="grid grid-cols-4 gap-2">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- 3. ការដាក់ទឹកកក (Ice Placement) -->
+          <div id="ice-placement-wrapper" class="transition-opacity duration-200">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-bold text-white font-khmer flex items-center gap-1.5">
+                <i data-lucide="package" class="w-3.5 h-3.5 text-gold-400"></i>
+                <span>ការដាក់ទឹកកក (Ice Placement)</span>
+              </label>
+              <span id="ice-placement-hint" class="text-[11px] text-stone-400 font-khmer">សម្រាប់កុម្ម៉ង់នៅហាង ឬ ទៅផ្ទះ</span>
+            </div>
+            <div id="ice-placement-grid" class="grid grid-cols-2 gap-2.5">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
+          <!-- 4. Optional Note -->
+          <div>
+            <label for="custom-item-note" class="block text-xs font-bold text-white mb-1.5 font-khmer">
+              កំណត់ចំណាំបន្ថែម (Optional Note)
+            </label>
+            <input 
+              id="custom-item-note" 
+              type="text" 
+              placeholder="ឧ. ថែមកាហ្វេ, ទឹកដោះគោតិច, មិនបាច់ដាក់បំពង់..." 
+              class="w-full bg-espresso-800 border border-espresso-700 focus:border-gold-500 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-stone-500 outline-none transition font-khmer"
+            />
+          </div>
+
+          <!-- 5. Quantity Selector -->
+          <div class="flex items-center justify-between bg-espresso-800/80 border border-espresso-700 rounded-2xl p-3">
+            <span class="text-xs font-bold text-white font-khmer">ចំនួនកែវ (Quantity)</span>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="adjustModalQty(-1)" class="w-8 h-8 rounded-xl bg-espresso-700 hover:bg-espresso-600 text-white flex items-center justify-center transition">
+                <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+              </button>
+              <span id="custom-modal-qty" class="w-6 text-center font-extrabold text-base text-white">1</span>
+              <button type="button" onclick="adjustModalQty(1)" class="w-8 h-8 rounded-xl bg-gold-500 hover:bg-gold-400 text-espresso-950 flex items-center justify-center transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add to Cart Button -->
+        <div class="p-4 border-t border-espresso-800 bg-espresso-900 shrink-0">
+          <button 
+            type="button" 
+            onclick="addCustomizedDrinkToCart()" 
+            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 hover:brightness-105 active:scale-[0.99] text-espresso-950 font-extrabold text-xs sm:text-sm flex items-center justify-between shadow-lg shadow-gold-500/20 transition font-khmer"
+          >
+            <span class="flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>បន្ថែមចូលកន្ត្រក</span>
+            </span>
+            <span id="custom-modal-subtotal">$2.50</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 2: MOBILE BOTTOM-SHEET CHECKOUT DRAWER              -->
+  <!-- ========================================================= -->
+  <div id="mobile-checkout-drawer" class="fixed inset-0 z-40 hidden lg:hidden">
+    <div onclick="closeMobileCheckoutDrawer()" class="fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="fixed inset-x-0 bottom-0 pointer-events-none flex justify-center">
+      <div class="pointer-events-auto w-full max-w-xl bg-espresso-900 border-t border-espresso-700 rounded-t-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+        <!-- Drawer Header -->
+        <div class="px-5 py-4 border-b border-espresso-800 bg-espresso-850 flex items-center justify-between shrink-0">
+          <div>
+            <h3 class="text-base font-extrabold text-white font-khmer flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-4 h-4 text-gold-400"></i>
+              <span>កន្ត្រកកុម្ម៉ង់ &amp; ទូទាត់</span>
+            </h3>
+            <p class="text-[11px] text-stone-400 font-khmer">Black Coffee • ផ្ញើទៅកាន់ @bravith_phuong</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="mobile-clear-cart-btn" type="button" onclick="clearCart()" class="hidden text-xs text-rose-400 hover:text-rose-300 font-khmer px-2 py-1">
+              សម្អាត
+            </button>
+            <button type="button" onclick="closeMobileCheckoutDrawer()" class="w-9 h-9 rounded-full bg-espresso-800 text-stone-300 hover:text-white flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Drawer Body (Populated with Checkout Form) -->
+        <div id="mobile-checkout-container" class="flex-1 overflow-y-auto p-4 space-y-5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Drawer Submit Footer -->
+        <div id="mobile-submit-footer" class="hidden p-4 border-t border-espresso-800 bg-espresso-900 shrink-0">
+          <button 
+            id="mobile-submit-btn"
+            type="button"
+            onclick="handleCheckoutProceed('mobile')" 
+            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 hover:brightness-105 active:scale-[0.99] text-espresso-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xl shadow-gold-500/20 transition font-khmer"
+          >
+            <i data-lucide="arrow-right-circle" class="w-4 h-4"></i>
+            <span>បន្តទៅបង់ប្រាក់ ABA &amp; ផ្ញើចូល Telegram</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 3: ABA PAYMENT CONFIRMATION MODAL (STEP 1 FOR PAY NOW)-->
+  <!-- ========================================================= -->
+  <div id="aba-payment-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeAbaPaymentModal()" class="fixed inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-md bg-espresso-900 border border-cyan-500/40 rounded-3xl overflow-hidden shadow-2xl max-h-[92vh] flex flex-col">
+        <!-- Modal Header -->
+        <div class="px-5 py-4 bg-gradient-to-r from-[#005E7C] to-[#003A4D] border-b border-cyan-400/25 flex items-center justify-between shrink-0">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-white/15 flex items-center justify-center text-white">
+              <i data-lucide="credit-card" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-white font-khmer">ជំហានទី ១៖ បង់ប្រាក់តាម ABA</h3>
+              <p class="text-[11px] text-cyan-200 font-khmer">សូមទូទាត់ប្រាក់ជាមុន រួចចុចបញ្ជាក់ខាងក្រោម</p>
+            </div>
+          </div>
+          <button type="button" onclick="closeAbaPaymentModal()" class="w-8 h-8 rounded-full bg-black/25 text-white hover:bg-black/40 flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Scrollable ABA Details -->
+        <div class="p-5 space-y-4 overflow-y-auto">
+          <!-- Exact Total Amount Box -->
+          <div class="bg-espresso-950 border border-gold-500/35 rounded-2xl p-3.5 text-center">
+            <span class="text-[11px] uppercase tracking-wider text-stone-400 font-khmer block">ទឹកប្រាក់ត្រូវទូទាត់សរុប (Total Amount)</span>
+            <div class="flex items-baseline justify-center gap-2 mt-1">
+              <span id="aba-modal-total-usd" class="text-2xl font-extrabold text-gold-400">$0.00</span>
+              <span id="aba-modal-total-khr" class="text-sm font-bold text-stone-300">(0 ៛)</span>
+            </div>
+          </div>
+
+          <!-- ABA Account Details Card -->
+          <div class="bg-gradient-to-br from-[#005E7C] to-[#003A4D] rounded-2xl p-4 text-white border border-cyan-400/30 space-y-3">
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between bg-black/25 rounded-xl px-3.5 py-2.5">
+                <span class="text-cyan-100 font-khmer">ឈ្មោះគណនី:</span>
+                <span class="font-extrabold tracking-wide text-white">PHUONG BRAVITH</span>
+              </div>
+
+              <div class="flex items-center justify-between bg-black/25 rounded-xl px-3.5 py-2.5">
+                <div>
+                  <span class="text-cyan-100 font-khmer block text-[10px]">លេខគណនី ABA:</span>
+                  <span class="font-extrabold text-base tracking-wider text-gold-400">500 041 700</span>
+                </div>
+                <button 
+                  type="button" 
+                  onclick="copyToClipboard('500041700', 'Copied! បានចម្លងលេខគណនី 500 041 700')" 
+                  class="px-3 py-2 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-xs font-bold flex items-center gap-1.5 transition"
+                >
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                  <span>Copy</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- QR Code + Direct ABA Pay Button -->
+            <div class="flex flex-col sm:flex-row items-center gap-3.5 bg-white/10 rounded-xl p-3">
+              <div id="aba-modal-qr" class="bg-white p-2 rounded-xl shrink-0 shadow-md"></div>
+              <div class="flex-1 text-center sm:text-left space-y-2">
+                <p class="text-[11px] text-cyan-50 font-khmer leading-relaxed">
+                  ស្កេន QR Code នេះ ឬ ចុចប៊ូតុងខាងក្រោមដើម្បីបើកកម្មវិធី ABA Pay ដោយផ្ទាល់៖
+                </p>
+                <a 
+                  href="https://pay.ababank.com/oRF8/awm4qcpx" 
+                  target="_blank" 
+                  rel="noopener noreferrer" 
+                  class="inline-flex items-center justify-center gap-2 w-full px-3.5 py-2.5 rounded-xl bg-[#E31837] hover:bg-rose-600 active:scale-95 text-white font-extrabold text-xs shadow-lg transition font-khmer"
+                >
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                  <span>បើក ABA Pay ដើម្បីទូទាត់</span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mandatory Payment Confirmation Checkbox -->
+          <label 
+            for="aba-paid-checkbox" 
+            id="aba-checkbox-label"
+            class="cursor-pointer flex items-start gap-3 p-3.5 rounded-2xl bg-espresso-850 border border-espresso-700 hover:border-emerald-500/50 transition select-none"
+          >
+            <input 
+              id="aba-paid-checkbox" 
+              type="checkbox" 
+              onchange="toggleAbaConfirmButton()"
+              class="mt-0.5 w-4 h-4 rounded accent-emerald-500 cursor-pointer shrink-0"
+            />
+            <span class="text-xs text-stone-200 font-khmer leading-relaxed">
+              ខ្ញុំបាទ/នាងខ្ញុំបានវេរប្រាក់តាម ABA រួចរាល់ហើយ ហើយនឹងភ្ជាប់រូបភាពវិក្កយបត្រ (Screenshot) ក្នុងឆាត Telegram។
+            </span>
+          </label>
+        </div>
+
+        <!-- Modal Footer: Confirm & Send to Telegram -->
+        <div class="p-4 border-t border-espresso-800 bg-espresso-900 shrink-0 space-y-2">
+          <button 
+            id="confirm-aba-paid-btn"
+            type="button" 
+            disabled
+            onclick="confirmAbaAndDispatch()" 
+            class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 disabled:bg-espresso-800 disabled:text-stone-500 disabled:cursor-not-allowed hover:bg-emerald-500 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition font-khmer"
+          >
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span>ខ្ញុំបានបង់ប្រាក់រួចហើយ — ផ្ញើចូល Telegram</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 4: ORDER CONFIRMATION & FALLBACK RECEIPT COPY MODAL -->
+  <!-- ========================================================= -->
+  <div id="confirmation-modal" class="fixed inset-0 z-[60] hidden">
+    <div onclick="closeConfirmationModal()" class="fixed inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-md bg-espresso-900 border border-gold-500/35 rounded-3xl p-6 text-center shadow-2xl space-y-4">
+        <div class="w-14 h-14 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center mx-auto">
+          <i data-lucide="send" class="w-7 h-7"></i>
+        </div>
+
+        <div>
+          <h3 class="text-lg font-extrabold text-white font-khmer">កំពុងបើក Telegram ដើម្បីផ្ញើការកុម្ម៉ង់!</h3>
+          <p id="confirmation-subtext" class="text-xs text-stone-400 mt-1 font-khmer leading-relaxed">
+            សូមចុចប៊ូតុង <strong class="text-white">Send (ផ្ញើ)</strong> ក្នុងឆាត Telegram <span class="text-gold-400 font-bold">@bravith_phuong</span> ដើម្បីបញ្ចប់ការកុម្ម៉ង់។
+          </p>
+        </div>
+
+        <!-- Receipt Preview Box -->
+        <div class="bg-espresso-950 border border-espresso-800 rounded-2xl p-3.5 text-left">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[10px] uppercase tracking-wider font-bold text-stone-500">Order Receipt Preview</span>
+            <button type="button" onclick="copyGeneratedReceipt()" class="text-xs text-gold-400 hover:underline font-khmer flex items-center gap-1 font-bold">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy វិក្កយបត្រ</span>
+            </button>
+          </div>
+          <pre id="receipt-preview-box" class="text-[11px] text-stone-300 whitespace-pre-wrap font-khmer max-h-44 overflow-y-auto leading-relaxed"></pre>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button type="button" onclick="closeConfirmationModal()" class="py-3 px-4 rounded-xl bg-espresso-800 hover:bg-espresso-700 text-stone-200 text-xs font-bold font-khmer transition">
+            បិទ (Done)
+          </button>
+          <a 
+            id="telegram-retry-link" 
+            href="https://t.me/bravith_phuong" 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            class="py-3 px-4 rounded-xl bg-[#229ED9] hover:bg-sky-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 font-khmer transition"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>បើក Telegram ម្តងទៀត</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL 5: SHOP QR CODE MODAL ('QR ហាង')                   -->
+  <!-- ========================================================= -->
+  <div id="store-qr-modal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeStoreQrModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-sm bg-espresso-900 border border-gold-500/35 rounded-3xl overflow-hidden shadow-2xl">
+        <div class="px-5 py-4 border-b border-espresso-800 flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-white font-khmer flex items-center gap-2">
+            <i data-lucide="qr-code" class="w-4 h-4 text-gold-400"></i>
+            <span>QR Code សម្រាប់ភ្ញៀវស្កេនកុម្ម៉ង់</span>
+          </h3>
+          <button type="button" onclick="closeStoreQrModal()" class="w-8 h-8 rounded-full bg-espresso-800 text-stone-400 hover:text-white flex items-center justify-center">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4 text-center">
+          <!-- Branded Standee Preview -->
+          <div class="bg-gradient-to-b from-espresso-800 to-espresso-950 border-2 border-gold-500/50 rounded-2xl p-5 shadow-xl">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/15 text-gold-400 text-[11px] font-extrabold tracking-wider uppercase mb-2">
+              <i data-lucide="coffee" class="w-3.5 h-3.5"></i>
+              <span>BLACK COFFEE</span>
+            </div>
+            <h4 class="text-base font-extrabold text-white font-khmer">ស្កេនដើម្បីកុម្ម៉ង់កាហ្វេ &amp; ភេសជ្ជៈ</h4>
+            <p class="text-[11px] text-stone-400 mb-4">Scan QR Code to Order</p>
+
+            <div class="bg-white p-3 rounded-2xl inline-block shadow-lg">
+              <div id="store-qr-box"></div>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-espresso-800 flex items-center justify-center gap-3 text-[11px] text-stone-300 font-khmer">
+              <span>ABA Pay</span>
+              <span>•</span>
+              <span>Telegram @bravith_phuong</span>
+            </div>
+          </div>
+
+          <!-- Editable URL Input -->
+          <div class="text-left space-y-1.5">
+            <label for="shop-url-input" class="text-[11px] font-semibold text-stone-400 font-khmer block">
+              តំណភ្ជាប់វេបសាយរបស់ហាង (Hosted URL):
+            </label>
+            <input 
+              id="shop-url-input" 
+              type="url" 
+              oninput="regenerateShopQr(this.value)"
+              placeholder="https://black-coffee.vercel.app" 
+              class="w-full bg-espresso-950 border border-espresso-700 focus:border-gold-500 rounded-xl px-3 py-2 text-xs text-white outline-none"
+            />
+          </div>
+
+          <!-- Download QR (PNG) & Copy Link Buttons -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button 
+              type="button" 
+              onclick="copyShopUrl()" 
+              class="py-2.5 px-3 rounded-xl bg-espresso-800 hover:bg-espresso-700 border border-espresso-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition"
+            >
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-gold-400"></i>
+              <span>Copy Link</span>
+            </button>
+            <button 
+              type="button" 
+              onclick="downloadShopQrPng()" 
+              class="py-2.5 px-3 rounded-xl bg-gold-500 hover:bg-gold-400 text-espresso-950 font-extrabold text-xs flex items-center justify-center gap-1.5 shadow-md transition"
+            >
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Download QR (PNG)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                              -->
+  <!-- ========================================================= -->
+  <script>
+    const KHR_RATE = 4100;
+    const TELEGRAM_USER = 'bravith_phuong';
+    const ABA_LINK = 'https://pay.ababank.com/oRF8/awm4qcpx';
+
+    // Categories: All, Hot Coffee, Iced Coffee, Tea & Matcha, Refreshers
+    const CATEGORIES = [
+      { id: 'all', nameKh: 'ទាំងអស់', nameEn: 'All', icon: 'layout-grid' },
+      { id: 'hot', nameKh: 'កាហ្វេក្តៅ', nameEn: 'Hot Coffee', icon: 'flame' },
+      { id: 'iced', nameKh: 'កាហ្វេទឹកកក', nameEn: 'Iced Coffee', icon: 'snowflake' },
+      { id: 'matcha', nameKh: 'តែ & ម៉ាត់ឆា', nameEn: 'Tea & Matcha', icon: 'leaf' },
+      { id: 'refreshers', nameKh: 'ភេសជ្ជៈស្រស់ស្រាយ', nameEn: 'Refreshers', icon: 'cup-soda' }
+    ];
+
+    // Menu Items
+    const MENU_ITEMS = [
+      {
+        id: 'palm-sugar-latte',
+        category: 'iced',
+        nameKh: 'កាហ្វេទឹកដោះគោទឹកត្នោត',
+        nameEn: 'Khmer Palm Sugar Latte',
+        descKh: 'កាហ្វេអេស្ព្រែសសូឈ្ងុយ លាយទឹកដោះគោស្រស់ និងស្ករត្នោតធម្មជាតិ',
+        price: 2.50,
+        isHot: false,
+        badge: 'លក់ដាច់បំផុត',
+        image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'iced-americano',
+        category: 'iced',
+        nameKh: 'អាមេរិកាណូទឹកកក',
+        nameEn: 'Iced Americano',
+        descKh: 'កាហ្វេខ្មៅសុទ្ធ ១០០% រសជាតិមុតស្រស់ស្រាយ',
+        price: 1.75,
+        isHot: false,
+        badge: 'ពេញនិយម',
+        image: 'https://images.unsplash.com/photo-1517959105821-eaf2591984ca?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'iced-latte',
+        category: 'iced',
+        nameKh: 'កាហ្វេឡាតេទឹកកក',
+        nameEn: 'Iced Caffè Latte',
+        descKh: 'តុល្យភាពឥតខ្ចោះរវាង Espresso និងទឹកដោះគោស្រស់',
+        price: 2.25,
+        isHot: false,
+        badge: '',
+        image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'caramel-macchiato',
+        category: 'iced',
+        nameKh: 'ការ៉ាមែល ម៉ាគីអាតូ',
+        nameEn: 'Iced Caramel Macchiato',
+        descKh: 'ទឹកដោះគោស្រស់ វ៉ានីឡា អេស្ព្រែសសូ និងទឹកការ៉ាមែលឈ្ងុយ',
+        price: 2.75,
+        isHot: false,
+        badge: 'Sweet Choice',
+        image: 'https://images.unsplash.com/photo-1485808191679-5f86510681a2?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'hot-espresso',
+        category: 'hot',
+        nameKh: 'អេស្ព្រែសសូក្តៅ',
+        nameEn: 'Hot Espresso',
+        descKh: 'កាហ្វេសុទ្ធក្តៅៗ ឈ្ងុយខ្លាំង ជួយបង្កើនថាមពល',
+        price: 1.50,
+        isHot: true,
+        badge: '',
+        image: 'https://images.unsplash.com/photo-1510591509098-f4fdc6d0ff04?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'hot-cappuccino',
+        category: 'hot',
+        nameKh: 'កាពូឈីណូក្តៅ',
+        nameEn: 'Hot Cappuccino',
+        descKh: 'កាហ្វេក្តៅជាមួយពពុះទឹកដោះគោទន់រលោង',
+        price: 2.25,
+        isHot: true,
+        badge: '',
+        image: 'https://images.unsplash.com/photo-1534778101976-62847782c213?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'uji-matcha-latte',
+        category: 'matcha',
+        nameKh: 'ម៉ាត់ឆាឡាតេទឹកកក',
+        nameEn: 'Iced Uji Matcha Latte',
+        descKh: 'ម្សៅតែបៃតងជប៉ុនសុទ្ធ លាយទឹកដោះគោស្រស់ឈ្ងុយឆ្ងាញ់',
+        price: 2.75,
+        isHot: false,
+        badge: 'Must Try',
+        image: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'thai-milk-tea',
+        category: 'matcha',
+        nameKh: 'តែក្រហមទឹកដោះគោ',
+        nameEn: 'Thai Milk Tea',
+        descKh: 'តែក្រហមឈ្ងុយ ផ្អែមល្មម ត្រជាក់ចិត្ត',
+        price: 2.00,
+        isHot: false,
+        badge: '',
+        image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'passion-soda',
+        category: 'refreshers',
+        nameKh: 'ផាសិនសូដា',
+        nameEn: 'Passion Fruit Soda',
+        descKh: 'ផ្លែផាសិនស្រស់ ជូរអែម លាយសូដាត្រជាក់ស្រស់ស្រាយ',
+        price: 2.00,
+        isHot: false,
+        badge: 'Refreshing',
+        image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80'
+      },
+      {
+        id: 'brown-sugar-milk',
+        category: 'refreshers',
+        nameKh: 'ទឹកដោះគោស្រស់ស្ករត្នោតខ្មៅ',
+        nameEn: 'Brown Sugar Fresh Milk',
+        descKh: 'ទឹកដោះគោស្រស់សុទ្ធ ជាមួយស្ករត្នោតខ្មៅឈ្ងុយឆ្ងាញ់',
+        price: 2.50,
+        isHot: false,
+        badge: '',
+        image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?auto=format&fit=crop&w=600&q=80'
+      }
+    ];
+
+    const SUGAR_LEVELS = [
+      { value: '0%', labelKh: 'គ្មានស្ករ' },
+      { value: '25%', labelKh: 'ស្ករតិច' },
+      { value: '50%', labelKh: 'ស្ករកណ្តាល' },
+      { value: '70%', labelKh: 'ស្ករល្មម' },
+      { value: '100%', labelKh: 'ស្ករធម្មតា' }
+    ];
+
+    const ICE_LEVELS = [
+      { value: '0%', labelKh: 'គ្មានទឹកកក' },
+      { value: '50%', labelKh: 'ទឹកកកតិច' },
+      { value: '70%', labelKh: 'ទឹកកកល្មម' },
+      { value: '100%', labelKh: 'ទឹកកកធម្មតា' }
+    ];
+
+    const ICE_PLACEMENTS = [
+      { value: 'inside', labelKh: 'ដាក់ទឹកកកចូល', labelEn: 'Ice Inside' },
+      { value: 'separate', labelKh: 'ដាក់ទឹកកកក្រៅ', labelEn: 'Separate Ice' }
+    ];
+
+    // App State
+    let activeCategory = 'all';
+    let searchQuery = '';
+    let cart = [];
+
+    // Customization Modal State
+    let activeDrink = null;
+    let chosenSugar = '100%';
+    let chosenIceLevel = '100%';
+    let chosenIcePlacement = 'inside'; // 'inside' | 'separate' | 'none'
+    let modalQuantity = 1;
+
+    // Shared Checkout Form State (synced across Desktop Panel & Mobile Drawer)
+    let checkoutState = {
+      customerName: '',
+      tableOrPhone: '',
+      paymentMethod: 'aba' // 'aba' | 'later'
+    };
+
+    let validatedCustomerPayload = null;
+    let latestReceiptText = '';
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderCategories();
+      renderMenu();
+      syncAllCartViews();
+      initShopQrCode();
+      lucide.createIcons();
+    });
+
+    function formatUsd(val) {
+      return '$' + val.toFixed(2);
+    }
+
+    function formatKhr(val) {
+      const riel = Math.round((val * KHR_RATE) / 100) * 100;
+      return riel.toLocaleString('en-US') + ' ៛';
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = message;
+      toast.classList.remove('opacity-0', '-translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-3');
+      }, 2600);
+    }
+
+    function copyToClipboard(text, toastMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast(toastMsg || 'Copied!');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // =========================================================
+    // MENU & CATEGORY RENDERING
+    // =========================================================
+    function renderCategories() {
+      const container = document.getElementById('category-pills');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = activeCategory === cat.id;
+        return `
+          <button 
+            type="button"
+            onclick="selectCategory('${cat.id}')" 
+            class="shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition font-khmer ${
+              active 
+                ? 'bg-gold-500 text-espresso-950 shadow-md shadow-gold-500/20' 
+                : 'bg-espresso-800 text-stone-300 hover:bg-espresso-700 border border-espresso-700/80'
+            }"
+          >
+            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5"></i>
+            <span>${cat.nameKh} (${cat.nameEn})</span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      const cat = CATEGORIES.find(c => c.id === catId);
+      document.getElementById('menu-heading').innerHTML = `
+        <i data-lucide="${cat.icon}" class="w-4 h-4 text-gold-400"></i>
+        <span>${cat.nameKh} (${cat.nameEn})</span>
+      `;
+      renderCategories();
+      renderMenu();
+    }
+
+    function handleSearch(val) {
+      searchQuery = val.trim().toLowerCase();
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      const emptyState = document.getElementById('empty-search-state');
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchCat = activeCategory === 'all' || item.category === activeCategory;
+        const matchText = !searchQuery ||
+          item.nameKh.toLowerCase().includes(searchQuery) ||
+          item.nameEn.toLowerCase().includes(searchQuery) ||
+          item.descKh.toLowerCase().includes(searchQuery);
+        return matchCat && matchText;
+      });
+
+      document.getElementById('menu-count-badge').textContent = `${filtered.length} មុខ`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      grid.innerHTML = filtered.map(item => {
+        const inCartQty = cart
+          .filter(c => c.drinkId === item.id)
+          .reduce((sum, c) => sum + c.qty, 0);
+
+        return `
+          <div 
+            onclick="openCustomizeModal('${item.id}')" 
+            class="cursor-pointer group bg-espresso-900 hover:bg-espresso-800/90 border border-espresso-700/80 hover:border-gold-500/45 rounded-2xl p-3 flex gap-3.5 transition shadow-lg"
+          >
+            <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden bg-espresso-800 shrink-0">
+              <img 
+                src="${item.image}" 
+                alt="${item.nameEn}" 
+                loading="lazy"
+                onerror="this.src='https://placehold.co/300x300/1E1915/E2A84B?text=Black+Coffee'"
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+              />
+              ${item.badge ? `
+                <span class="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md bg-espresso-950/85 text-gold-400 text-[9px] font-bold font-khmer border border-gold-500/30">
+                  ${item.badge}
+                </span>
+              ` : ''}
+            </div>
+
+            <div class="flex-1 flex flex-col justify-between min-w-0">
+              <div>
+                <div class="flex items-start justify-between gap-1.5">
+                  <h3 class="text-sm font-bold text-white font-khmer truncate">${item.nameKh}</h3>
+                  ${inCartQty > 0 ? `
+                    <span class="px-1.5 py-0.5 rounded-md bg-gold-500 text-espresso-950 text-[10px] font-extrabold shrink-0">
+                      x${inCartQty}
+                    </span>
+                  ` : ''}
+                </div>
+                <p class="text-[11px] font-medium text-gold-400/90 truncate">${item.nameEn}</p>
+                <p class="text-[11px] text-stone-400 line-clamp-2 mt-1 font-khmer leading-relaxed">${item.descKh}</p>
+              </div>
+
+              <div class="flex items-center justify-between pt-2 mt-1 border-t border-espresso-800">
+                <div>
+                  <span class="text-sm font-extrabold text-white">${formatUsd(item.price)}</span>
+                  <span class="text-[10px] text-stone-400 block leading-none">${formatKhr(item.price)}</span>
+                </div>
+
+                <button 
+                  type="button"
+                  onclick="event.stopPropagation(); openCustomizeModal('${item.id}')" 
+                  class="px-3 py-1.5 rounded-xl bg-gold-500 hover:bg-gold-400 active:scale-95 text-espresso-950 font-extrabold text-xs flex items-center gap-1 shadow-md shadow-gold-500/15 transition font-khmer"
+                >
+                  <i data-lucide="plus" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                  <span>ជ្រើសរើស</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // DRINK CUSTOMIZATION MODAL LOGIC
+    // =========================================================
+    function openCustomizeModal(drinkId) {
+      const drink = MENU_ITEMS.find(d => d.id === drinkId);
+      if (!drink) return;
+
+      activeDrink = drink;
+      chosenSugar = '100%';
+      chosenIceLevel = drink.isHot ? '0%' : '100%';
+      chosenIcePlacement = drink.isHot ? 'none' : 'inside';
+      modalQuantity = 1;
+
+      document.getElementById('custom-drink-img').src = drink.image;
+      document.getElementById('custom-drink-name-kh').textContent = drink.nameKh;
+      document.getElementById('custom-drink-name-en').textContent = drink.nameEn;
+      document.getElementById('custom-drink-desc').textContent = drink.descKh;
+      document.getElementById('custom-drink-price-usd').textContent = formatUsd(drink.price);
+      document.getElementById('custom-drink-price-khr').textContent = formatKhr(drink.price);
+      document.getElementById('custom-item-note').value = '';
+      document.getElementById('custom-modal-qty').textContent = '1';
+
+      renderSugarSelector();
+      renderIceLevelSelector();
+      renderIcePlacementSelector();
+      updateModalSubtotal();
+
+      document.getElementById('customize-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCustomizeModal() {
+      document.getElementById('customize-modal').classList.add('hidden');
+    }
+
+    function renderSugarSelector() {
+      const grid = document.getElementById('sugar-options-grid');
+      grid.innerHTML = SUGAR_LEVELS.map(s => {
+        const active = chosenSugar === s.value;
+        return `
+          <button 
+            type="button" 
+            onclick="selectSugarLevel('${s.value}')" 
+            class="py-2 px-1 rounded-xl border text-center transition flex flex-col items-center justify-center ${
+              active 
+                ? 'bg-gold-500 text-espresso-950 border-gold-400 shadow-md shadow-gold-500/15' 
+                : 'bg-espresso-800 text-stone-200 border-espresso-700 hover:border-stone-500'
+            }"
+          >
+            <span class="text-xs font-extrabold leading-tight">${s.value}</span>
+            <span class="text-[10px] font-khmer mt-0.5 leading-tight ${active ? 'text-espresso-950 font-bold' : 'text-stone-400'}">${s.labelKh}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSugarLevel(val) {
+      chosenSugar = val;
+      renderSugarSelector();
+    }
+
+    function renderIceLevelSelector() {
+      const grid = document.getElementById('ice-level-grid');
+      grid.innerHTML = ICE_LEVELS.map(ice => {
+        const active = chosenIceLevel === ice.value;
+        return `
+          <button 
+            type="button" 
+            onclick="selectIceLevel('${ice.value}')" 
+            class="py-2 px-1.5 rounded-xl border text-center transition flex flex-col items-center justify-center ${
+              active 
+                ? 'bg-gold-500 text-espresso-950 border-gold-400 shadow-md shadow-gold-500/15' 
+                : 'bg-espresso-800 text-stone-200 border-espresso-700 hover:border-stone-500'
+            }"
+          >
+            <span class="text-xs font-extrabold leading-tight">${ice.value}</span>
+            <span class="text-[10px] font-khmer mt-0.5 leading-tight ${active ? 'text-espresso-950 font-bold' : 'text-stone-400'}">${ice.labelKh}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectIceLevel(val) {
+      chosenIceLevel = val;
+      if (val === '0%') {
+        chosenIcePlacement = 'none';
+      } else if (chosenIcePlacement === 'none') {
+        chosenIcePlacement = 'inside';
+      }
+      renderIceLevelSelector();
+      renderIcePlacementSelector();
+    }
+
+    function renderIcePlacementSelector() {
+      const wrapper = document.getElementById('ice-placement-wrapper');
+      const hint = document.getElementById('ice-placement-hint');
+      const grid = document.getElementById('ice-placement-grid');
+      const isNoIce = chosenIceLevel === '0%';
+
+      if (isNoIce) {
+        wrapper.classList.add('opacity-45', 'pointer-events-none');
+        hint.textContent = 'បិទដោយស្វ័យប្រវត្តិ (ទឹកកក 0%)';
+      } else {
+        wrapper.classList.remove('opacity-45', 'pointer-events-none');
+        hint.textContent = 'សម្រាប់កុម្ម៉ង់នៅហាង ឬ ទៅផ្ទះ';
+      }
+
+      grid.innerHTML = ICE_PLACEMENTS.map(opt => {
+        const active = !isNoIce && chosenIcePlacement === opt.value;
+        return `
+          <button 
+            type="button" 
+            onclick="selectIcePlacement('${opt.value}')" 
+            class="p-3 rounded-2xl border text-left transition flex items-center gap-2.5 ${
+              active 
+                ? 'bg-espresso-800 border-2 border-gold-500 text-white shadow-md shadow-gold-500/10' 
+                : 'bg-espresso-800/50 border-espresso-700 text-stone-300 hover:border-stone-500'
+            }"
+          >
+            <div class="w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${active ? 'border-gold-400' : 'border-stone-500'}">
+              ${active ? '<div class="w-2 h-2 rounded-full bg-gold-400"></div>' : ''}
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold font-khmer truncate">${opt.labelKh}</div>
+              <div class="text-[10px] text-stone-400 truncate">${opt.labelEn}</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectIcePlacement(val) {
+      if (chosenIceLevel === '0%') return;
+      chosenIcePlacement = val;
+      renderIcePlacementSelector();
+    }
+
+    function adjustModalQty(delta) {
+      modalQuantity = Math.max(1, modalQuantity + delta);
+      document.getElementById('custom-modal-qty').textContent = modalQuantity;
+      updateModalSubtotal();
+    }
+
+    function updateModalSubtotal() {
+      if (!activeDrink) return;
+      document.getElementById('custom-modal-subtotal').textContent = formatUsd(activeDrink.price * modalQuantity);
+    }
+
+    function getIcePlacementLabelKh(placementVal) {
+      if (placementVal === 'separate') return 'ដាក់ទឹកកកក្រៅ (Separate Ice)';
+      if (placementVal === 'inside') return 'ដាក់ទឹកកកចូល (Ice Inside)';
+      return 'គ្មានទឹកកក (No Ice)';
+    }
+
+    function addCustomizedDrinkToCart() {
+      if (!activeDrink) return;
+
+      const noteText = document.getElementById('custom-item-note').value.trim();
+      const finalPlacement = chosenIceLevel === '0%' ? 'none' : chosenIcePlacement;
+
+      // Group ONLY if exact combination matches (drinkId + sugar + iceLevel + icePlacement + note)
+      const existingIdx = cart.findIndex(item =>
+        item.drinkId === activeDrink.id &&
+        item.sugar === chosenSugar &&
+        item.iceLevel === chosenIceLevel &&
+        item.icePlacement === finalPlacement &&
+        item.note === noteText
+      );
+
+      if (existingIdx > -1) {
+        cart[existingIdx].qty += modalQuantity;
+      } else {
+        cart.push({
+          lineId: 'line_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          drinkId: activeDrink.id,
+          nameKh: activeDrink.nameKh,
+          nameEn: activeDrink.nameEn,
+          price: activeDrink.price,
+          sugar: chosenSugar,
+          iceLevel: chosenIceLevel,
+          icePlacement: finalPlacement,
+          note: noteText,
+          qty: modalQuantity
+        });
+      }
+
+      closeCustomizeModal();
+      syncAllCartViews();
+      renderMenu();
+      showToast(`បានបន្ថែម ${activeDrink.nameKh} (${modalQuantity} កែវ)`);
+    }
+
+    // =========================================================
+    // CART & CHECKOUT RENDERING (SYNCED DESKTOP + MOBILE)
+    // =========================================================
+    function buildCheckoutHTML(context) {
+      const totalCups = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalUsd = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+      if (cart.length === 0) {
+        return `
+          <div class="text-center py-14 px-4">
+            <div class="w-14 h-14 rounded-2xl bg-espresso-800 border border-espresso-700 text-stone-500 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+            </div>
+            <p class="text-sm font-bold text-stone-300 font-khmer">មិនទាន់មានភេសជ្ជៈក្នុងកន្ត្រកទេ</p>
+            <p class="text-xs text-stone-500 mt-1 font-khmer">សូមជ្រើសរើសភេសជ្ជៈពីម៉ឺនុយដើម្បីចាប់ផ្តើមកុម្ម៉ង់</p>
+          </div>
+        `;
+      }
+
+      const itemsHtml = cart.map((item, idx) => {
+        const placementBadge = item.icePlacement === 'separate'
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[10px] font-bold font-khmer">ដាក់ទឹកកកក្រៅ</span>`
+          : item.icePlacement === 'inside'
+            ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-espresso-950 text-stone-300 border border-espresso-700 text-[10px] font-khmer">ដាក់ទឹកកកចូល</span>`
+            : `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-espresso-950 text-stone-400 border border-espresso-700 text-[10px] font-khmer">គ្មានទឹកកក</span>`;
+
+        return `
+          <div class="bg-espresso-800/85 border border-espresso-700/85 rounded-2xl p-3 flex items-start justify-between gap-2.5">
+            <div class="min-w-0 flex-1 space-y-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-gold-500/15 text-gold-400">#${idx + 1}</span>
+                <h4 class="text-xs font-bold text-white font-khmer truncate">${item.nameKh}</h4>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-stone-300 font-khmer">
+                <span>ស្ករ: <strong class="text-gold-400">${item.sugar}</strong></span>
+                <span>•</span>
+                <span>ទឹកកក: <strong class="text-sky-300">${item.iceLevel}</strong></span>
+                ${placementBadge}
+              </div>
+              ${item.note ? `<p class="text-[11px] text-amber-300/90 font-khmer italic">📝 ${escapeHtml(item.note)}</p>` : ''}
+              <div class="text-xs font-extrabold text-gold-400 pt-0.5">${formatUsd(item.price * item.qty)} <span class="text-[10px] font-normal text-stone-400">(${formatKhr(item.price * item.qty)})</span></div>
+            </div>
+
+            <div class="flex items-center gap-1.5 bg-espresso-950 rounded-xl p-1 border border-espresso-700 shrink-0">
+              <button type="button" onclick="changeCartLineQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-espresso-800 hover:bg-espresso-700 text-white flex items-center justify-center">
+                <i data-lucide="minus" class="w-3 h-3"></i>
+              </button>
+              <span class="w-5 text-center text-xs font-extrabold text-white">${item.qty}</span>
+              <button type="button" onclick="changeCartLineQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-gold-500 text-espresso-950 flex items-center justify-center">
+                <i data-lucide="plus" class="w-3 h-3"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const isAba = checkoutState.paymentMethod === 'aba';
+
+      return `
+        <!-- 1. Ordered Items -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-stone-400 font-khmer">មុខភេសជ្ជៈ (${totalCups} កែវ)</span>
+            <span class="text-[11px] text-stone-500 font-khmer">បំបែកតាមរសជាតិ</span>
+          </div>
+          <div class="space-y-2">${itemsHtml}</div>
+        </div>
+
+        <!-- 2. Required Customer Info -->
+        <div class="bg-espresso-850 border border-espresso-700 rounded-2xl p-3.5 space-y-3">
+          <div>
+            <label for="${context}-customer-name" class="block text-xs font-bold text-white mb-1.5 font-khmer">
+              ឈ្មោះភ្ញៀវ / Username <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <i data-lucide="user" class="w-3.5 h-3.5 text-gold-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input 
+                id="${context}-customer-name" 
+                type="text" 
+                value="${escapeHtml(checkoutState.customerName)}"
+                oninput="updateCheckoutField('customerName', this.value, '${context}')"
+                placeholder="ឧ. Sokha ឬ @username" 
+                class="w-full bg-espresso-950 border border-espresso-600 focus:border-gold-500 rounded-xl pl-9 pr-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-stone-500 outline-none transition font-khmer"
+              />
+            </div>
+            <p id="${context}-name-error" class="hidden text-[11px] text-rose-400 mt-1 font-khmer">សូមបញ្ចូលឈ្មោះភ្ញៀវ ឬ Username ជាមុនសិន!</p>
+          </div>
+
+          <div>
+            <label for="${context}-table-phone" class="block text-xs font-bold text-white mb-1.5 font-khmer">
+              លេខតុ ឬ លេខទូរស័ព្ទ (បើនៅផ្ទះ) <span class="text-rose-400">*</span>
+            </label>
+            <div class="relative">
+              <i data-lucide="phone" class="w-3.5 h-3.5 text-gold-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input 
+                id="${context}-table-phone" 
+                type="text" 
+                value="${escapeHtml(checkoutState.tableOrPhone)}"
+                oninput="updateCheckoutField('tableOrPhone', this.value, '${context}')"
+                placeholder="ឧ. តុលេខ 05 ឬ 012 345 678" 
+                class="w-full bg-espresso-950 border border-espresso-600 focus:border-gold-500 rounded-xl pl-9 pr-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-stone-500 outline-none transition font-khmer"
+              />
+            </div>
+            <p id="${context}-contact-error" class="hidden text-[11px] text-rose-400 mt-1 font-khmer">សូមបញ្ចូលលេខតុ ឬ លេខទូរស័ព្ទរបស់អ្នក!</p>
+          </div>
+        </div>
+
+        <!-- 3. Payment Method Radio Cards -->
+        <div class="space-y-2.5">
+          <label class="block text-xs font-bold text-white font-khmer">
+            ជម្រើសការទូទាត់ប្រាក់ (Payment Method) <span class="text-rose-400">*</span>
+          </label>
+
+          <!-- Option 1: Pay Now via ABA -->
+          <div 
+            onclick="setPaymentMethod('aba')" 
+            class="cursor-pointer rounded-2xl p-3.5 transition ${
+              isAba 
+                ? 'bg-espresso-800 border-2 border-gold-500 shadow-lg shadow-gold-500/5' 
+                : 'bg-espresso-800/40 border border-espresso-700 hover:bg-espresso-800/70'
+            }"
+          >
+            <div class="flex items-start gap-3">
+              <div class="mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${isAba ? 'border-gold-400' : 'border-stone-500'}">
+                ${isAba ? '<div class="w-2 h-2 rounded-full bg-gold-400"></div>' : ''}
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs sm:text-sm font-bold text-white font-khmer">បង់ប្រាក់មុនតាម ABA (Pay Now)</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold shrink-0">PAID • ABA</span>
+                </div>
+                <p class="text-[11px] text-stone-400 mt-0.5 font-khmer">
+                  ចុចប៊ូតុងខាងក្រោមដើម្បីបង់ប្រាក់តាម ABA ជាមុន រួចចាំផ្ញើចូល Telegram
+                </p>
+              </div>
+            </div>
+
+            <!-- Quick Preview of ABA Account -->
+            ${isAba ? `
+              <div onclick="event.stopPropagation()" class="mt-3 pt-3 border-t border-espresso-700/80">
+                <div class="bg-gradient-to-br from-[#005E7C] to-[#003A4D] rounded-xl p-3 text-white border border-cyan-400/25 space-y-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-cyan-100 font-khmer">គណនី ABA:</span>
+                    <span class="font-extrabold text-white">PHUONG BRAVITH</span>
+                  </div>
+                  <div class="flex items-center justify-between bg-black/25 rounded-lg px-3 py-1.5 text-xs">
+                    <span class="font-extrabold tracking-wider text-gold-400">500 041 700</span>
+                    <button 
+                      type="button" 
+                      onclick="copyToClipboard('500041700', 'Copied! បានចម្លងលេខគណនី 500 041 700')" 
+                      class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 text-[11px] font-bold flex items-center gap-1 transition"
+                    >
+                      <i data-lucide="copy" class="w-3 h-3"></i>
+                      <span>Copy</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Option 2: Pay Later -->
+          <div 
+            onclick="setPaymentMethod('later')" 
+            class="cursor-pointer rounded-2xl p-3.5 transition ${
+              !isAba 
+                ? 'bg-espresso-800 border-2 border-gold-500 shadow-lg shadow-gold-500/5' 
+                : 'bg-espresso-800/40 border border-espresso-700 hover:bg-espresso-800/70'
+            }"
+          >
+            <div class="flex items-start gap-3">
+              <div class="mt-0.5 w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${!isAba ? 'border-gold-400' : 'border-stone-500'}">
+                ${!isAba ? '<div class="w-2 h-2 rounded-full bg-gold-400"></div>' : ''}
+              </div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs sm:text-sm font-bold text-white font-khmer">បានភេសជ្ជៈហើយចាំទូទាត់ (Pay Later)</span>
+                  <span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-bold shrink-0">UNPAID</span>
+                </div>
+                <p class="text-[11px] text-stone-400 mt-0.5 font-khmer">
+                  ភ្ញៀវនឹងទូទាត់ជាសាច់ប្រាក់ ឬ ស្កេន ABA នៅពេលទទួលបានភេសជ្ជៈរួចរាល់។
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Order Total Summary -->
+        <div class="bg-espresso-950 border border-espresso-800 rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex justify-between text-xs text-stone-400 font-khmer">
+            <span>ចំនួនភេសជ្ជៈសរុប</span>
+            <span class="font-bold text-white">${totalCups} កែវ</span>
+          </div>
+          <div class="flex justify-between items-baseline pt-1.5 border-t border-espresso-800">
+            <span class="text-xs sm:text-sm font-bold text-white font-khmer">សរុបទឹកប្រាក់ (Total)</span>
+            <div class="text-right">
+              <span class="text-base sm:text-lg font-extrabold text-gold-400">${formatUsd(totalUsd)}</span>
+              <span class="block text-[11px] text-stone-400">${formatKhr(totalUsd)}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncAllCartViews() {
+      const totalCups = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalUsd = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+      // Update mobile header & floating bar
+      document.getElementById('mobile-header-badge').textContent = totalCups;
+      document.getElementById('mobile-bar-count').textContent = totalCups;
+      document.getElementById('mobile-bar-usd').textContent = formatUsd(totalUsd);
+      document.getElementById('mobile-bar-khr').textContent = formatKhr(totalUsd);
+
+      const floatingBar = document.getElementById('mobile-floating-bar');
+      if (totalCups > 0) {
+        floatingBar.classList.remove('translate-y-28', 'opacity-0', 'pointer-events-none');
+        floatingBar.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+      } else {
+        floatingBar.classList.add('translate-y-28', 'opacity-0', 'pointer-events-none');
+        floatingBar.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+      }
+
+      // Render Desktop Panel & Mobile Drawer
+      document.getElementById('desktop-checkout-container').innerHTML = buildCheckoutHTML('desktop');
+      document.getElementById('mobile-checkout-container').innerHTML = buildCheckoutHTML('mobile');
+
+      const desktopFooter = document.getElementById('desktop-submit-footer');
+      const mobileFooter = document.getElementById('mobile-submit-footer');
+      const desktopClear = document.getElementById('desktop-clear-cart-btn');
+      const mobileClear = document.getElementById('mobile-clear-cart-btn');
+
+      if (cart.length > 0) {
+        desktopFooter.classList.remove('hidden');
+        mobileFooter.classList.remove('hidden');
+        desktopClear.classList.remove('hidden');
+        mobileClear.classList.remove('hidden');
+      } else {
+        desktopFooter.classList.add('hidden');
+        mobileFooter.classList.add('hidden');
+        desktopClear.classList.add('hidden');
+        mobileClear.classList.add('hidden');
+      }
+
+      updateSubmitButtonAppearance();
+      lucide.createIcons();
+    }
+
+    function updateSubmitButtonAppearance() {
+      const isAba = checkoutState.paymentMethod === 'aba';
+      const btns = [
+        document.getElementById('desktop-submit-btn'),
+        document.getElementById('mobile-submit-btn')
+      ];
+
+      btns.forEach(btn => {
+        if (!btn) return;
+        if (isAba) {
+          btn.className = 'w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-400 hover:brightness-105 active:scale-[0.99] text-espresso-950 font-extrabold text-xs xl:text-sm flex items-center justify-center gap-2 shadow-xl shadow-gold-500/20 transition font-khmer';
+          btn.innerHTML = `
+            <i data-lucide="credit-card" class="w-4 h-4"></i>
+            <span>បន្តទៅបង់ប្រាក់ ABA &amp; ផ្ញើចូល Telegram</span>
+          `;
+        } else {
+          btn.className = 'w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-[#229ED9] to-[#1A88BE] hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-xs xl:text-sm flex items-center justify-center gap-2 shadow-xl shadow-sky-500/20 transition font-khmer';
+          btn.innerHTML = `
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>បញ្ជូនការកុម្ម៉ង់ទៅ Telegram (@bravith_phuong)</span>
+          `;
+        }
+      });
+      lucide.createIcons();
+    }
+
+    function updateCheckoutField(field, value, sourceContext) {
+      checkoutState[field] = value;
+      const otherContext = sourceContext === 'desktop' ? 'mobile' : 'desktop';
+      const otherInputId = field === 'customerName' ? `${otherContext}-customer-name` : `${otherContext}-table-phone`;
+      const otherEl = document.getElementById(otherInputId);
+      if (otherEl) otherEl.value = value;
+    }
+
+    function setPaymentMethod(method) {
+      checkoutState.paymentMethod = method;
+      syncAllCartViews();
+    }
+
+    function changeCartLineQty(index, delta) {
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      syncAllCartViews();
+      renderMenu();
+      if (cart.length === 0) {
+        closeMobileCheckoutDrawer();
+      }
+    }
+
+    function clearCart() {
+      cart = [];
+      syncAllCartViews();
+      renderMenu();
+      closeMobileCheckoutDrawer();
+      showToast('បានសម្អាតកន្ត្រករួចរាល់');
+    }
+
+    function openMobileCheckoutDrawer() {
+      if (cart.length === 0) {
+        showToast('សូមជ្រើសរើសភេសជ្ជៈជាមុនសិន!');
+        return;
+      }
+      syncAllCartViews();
+      document.getElementById('mobile-checkout-drawer').classList.remove('hidden');
+    }
+
+    function closeMobileCheckoutDrawer() {
+      document.getElementById('mobile-checkout-drawer').classList.add('hidden');
+    }
+
+    // =========================================================
+    // VALIDATE & ROUTE CHECKOUT FLOW (PAY NOW vs PAY LATER)
+    // =========================================================
+    function handleCheckoutProceed(context) {
+      if (cart.length === 0) {
+        showToast('សូមជ្រើសរើសភេសជ្ជៈជាមុនសិន!');
+        return;
+      }
+
+      const nameInput = document.getElementById(`${context}-customer-name`);
+      const contactInput = document.getElementById(`${context}-table-phone`);
+      const nameErr = document.getElementById(`${context}-name-error`);
+      const contactErr = document.getElementById(`${context}-contact-error`);
+
+      const customerName = (nameInput ? nameInput.value : checkoutState.customerName).trim();
+      const tableOrPhone = (contactInput ? contactInput.value : checkoutState.tableOrPhone).trim();
+
+      let valid = true;
+
+      if (!customerName) {
+        if (nameErr) nameErr.classList.remove('hidden');
+        if (nameInput) {
+          nameInput.classList.add('error-ring');
+          nameInput.focus();
+        }
+        valid = false;
+      } else {
+        if (nameErr) nameErr.classList.add('hidden');
+        if (nameInput) nameInput.classList.remove('error-ring');
+      }
+
+      if (!tableOrPhone) {
+        if (contactErr) contactErr.classList.remove('hidden');
+        if (contactInput) {
+          contactInput.classList.add('error-ring');
+          if (valid) contactInput.focus();
+        }
+        valid = false;
+      } else {
+        if (contactErr) contactErr.classList.add('hidden');
+        if (contactInput) contactInput.classList.remove('error-ring');
+      }
+
+      if (!valid) {
+        showToast('សូមបំពេញឈ្មោះ និង លេខតុ/លេខទូរស័ព្ទជាមុនសិន!');
+        return;
+      }
+
+      validatedCustomerPayload = {
+        customerName,
+        tableOrPhone,
+        paymentMethod: checkoutState.paymentMethod
+      };
+
+      if (checkoutState.paymentMethod === 'aba') {
+        // Step 1: Must pay via ABA first before sending to Telegram
+        openAbaPaymentModal();
+      } else {
+        // Pay Later: Send directly to Telegram marked as UNPAID
+        dispatchOrderToTelegram('later');
+      }
+    }
+
+    // =========================================================
+    // ABA PAYMENT CONFIRMATION MODAL LOGIC
+    // =========================================================
+    function openAbaPaymentModal() {
+      const totalUsd = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+      document.getElementById('aba-modal-total-usd').textContent = formatUsd(totalUsd);
+      document.getElementById('aba-modal-total-khr').textContent = `(${formatKhr(totalUsd)})`;
+
+      // Reset checkbox state
+      const checkbox = document.getElementById('aba-paid-checkbox');
+      checkbox.checked = false;
+      toggleAbaConfirmButton();
+
+      // Render QR code inside ABA Payment Modal
+      const qrBox = document.getElementById('aba-modal-qr');
+      qrBox.innerHTML = '';
+      new QRCode(qrBox, {
+        text: ABA_LINK,
+        width: 112,
+        height: 112,
+        colorDark: '#003A4D',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      document.getElementById('aba-payment-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeAbaPaymentModal() {
+      document.getElementById('aba-payment-modal').classList.add('hidden');
+    }
+
+    function toggleAbaConfirmButton() {
+      const checkbox = document.getElementById('aba-paid-checkbox');
+      const btn = document.getElementById('confirm-aba-paid-btn');
+      const label = document.getElementById('aba-checkbox-label');
+
+      btn.disabled = !checkbox.checked;
+      if (checkbox.checked) {
+        label.classList.add('border-emerald-500/60', 'bg-emerald-950/25');
+      } else {
+        label.classList.remove('border-emerald-500/60', 'bg-emerald-950/25');
+      }
+    }
+
+    function confirmAbaAndDispatch() {
+      const checkbox = document.getElementById('aba-paid-checkbox');
+      if (!checkbox.checked) return;
+
+      closeAbaPaymentModal();
+      dispatchOrderToTelegram('aba');
+    }
+
+    // =========================================================
+    // DISPATCH FORMATTED RECEIPT TO TELEGRAM (@bravith_phuong)
+    // =========================================================
+    function dispatchOrderToTelegram(paymentType) {
+      if (!validatedCustomerPayload || cart.length === 0) return;
+
+      const { customerName, tableOrPhone } = validatedCustomerPayload;
+
+      // Generate Order ID & Timestamp
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      const orderId = 'BC-' + Math.floor(1000 + Math.random() * 9000);
+
+      const totalCups = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalUsd = cart.reduce((sum, i) => sum + (i.price * i.qty), 0);
+
+      // Build Numbered Itemized List
+      const itemsFormatted = cart.map((item, index) => {
+        const placementStr = getIcePlacementLabelKh(item.icePlacement);
+        const noteStr = item.note ? `\n   📝 ចំណាំ: ${item.note}` : '';
+        return `${index + 1}. ${item.nameKh} (${item.nameEn}) x${item.qty} — ${formatUsd(item.price * item.qty)}\n   • ស្ករ: ${item.sugar} | ទឹកកក: ${item.iceLevel} | ${placementStr}${noteStr}`;
+      }).join('\n');
+
+      // Payment Status Block
+      const paymentBlock = paymentType === 'aba'
+        ? `✅ ស្ថានភាពទូទាត់: PAID (បង់ប្រាក់រួចហើយតាម ABA)\n💳 គណនី: PHUONG BRAVITH (500 041 700)\n📎 (ភ្ញៀវនឹងភ្ជាប់រូបភាពវិក្កយបត្រ ABA ក្នុងឆាតនេះ)`
+        : `⏳ ស្ថានភាពទូទាត់: UNPAID (បានភេសជ្ជៈហើយចាំទូទាត់)\n📝 ភ្ញៀវនឹងទូទាត់ជាសាច់ប្រាក់ ឬ ស្កេន ABA នៅពេលទទួលបានភេសជ្ជៈរួចរាល់។`;
+
+      const receiptText = [
+        `☕ BLACK COFFEE - NEW ORDER`,
+        `🆔 លេខកុម្ម៉ង់: #${orderId} (${timeStr})`,
+        `👤 ឈ្មោះភ្ញៀវ: ${customerName}`,
+        `📍 លេខតុ / ទូរស័ព្ទ: ${tableOrPhone}`,
+        `────────────────────`,
+        `📋 មុខភេសជ្ជៈ (${totalCups} កែវ):`,
+        itemsFormatted,
+        `────────────────────`,
+        `💰 សរុបទឹកប្រាក់: ${formatUsd(totalUsd)} (${formatKhr(totalUsd)})`,
+        paymentBlock
+      ].join('\n');
+
+      latestReceiptText = receiptText;
+
+      const telegramDeepLink = `https://t.me/${TELEGRAM_USER}?text=${encodeURIComponent(receiptText)}`;
+
+      document.getElementById('receipt-preview-box').textContent = receiptText;
+      document.getElementById('telegram-retry-link').href = telegramDeepLink;
+
+      const subtext = document.getElementById('confirmation-subtext');
+      if (paymentType === 'aba') {
+        subtext.innerHTML = `សូមចុច <strong class="text-white">Send (ផ្ញើ)</strong> ក្នុងឆាត Telegram <span class="text-gold-400 font-bold">@bravith_phuong</span> រួចភ្ជាប់រូបភាពវិក្កយបត្រ ABA របស់អ្នក។`;
+      } else {
+        subtext.innerHTML = `សូមចុច <strong class="text-white">Send (ផ្ញើ)</strong> ក្នុងឆាត Telegram <span class="text-gold-400 font-bold">@bravith_phuong</span> ដើម្បីបញ្ជូនការកុម្ម៉ង់។`;
+      }
+
+      closeMobileCheckoutDrawer();
+      document.getElementById('confirmation-modal').classList.remove('hidden');
+      lucide.createIcons();
+
+      window.open(telegramDeepLink, '_blank');
+    }
+
+    function copyGeneratedReceipt() {
+      if (latestReceiptText) {
+        copyToClipboard(latestReceiptText, 'Copied! បានចម្លងវិក្កយបត្ររួចរាល់');
+      }
+    }
+
+    function closeConfirmationModal() {
+      document.getElementById('confirmation-modal').classList.add('hidden');
+    }
+
+    // =========================================================
+    // SHOP QR CODE MODAL ('QR ហាង')
+    // =========================================================
+    function initShopQrCode() {
+      const input = document.getElementById('shop-url-input');
+      const defaultUrl = window.location.href.startsWith('http')
+        ? window.location.href
+        : 'https://black-coffee.vercel.app';
+      input.value = defaultUrl;
+      regenerateShopQr(defaultUrl);
+    }
+
+    function regenerateShopQr(urlVal) {
+      const box = document.getElementById('store-qr-box');
+      const targetUrl = (urlVal && urlVal.trim()) ? urlVal.trim() : 'https://black-coffee.vercel.app';
+      box.innerHTML = '';
+      new QRCode(box, {
+        text: targetUrl,
+        width: 190,
+        height: 190,
+        colorDark: '#120F0D',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function openStoreQrModal() {
+      document.getElementById('store-qr-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeStoreQrModal() {
+      document.getElementById('store-qr-modal').classList.add('hidden');
+    }
+
+    function copyShopUrl() {
+      const url = document.getElementById('shop-url-input').value.trim() || window.location.href;
+      copyToClipboard(url, 'Copied! បានចម្លងតំណភ្ជាប់វេបសាយ');
+    }
+
+    function downloadShopQrPng() {
+      const sourceCanvas = document.querySelector('#store-qr-box canvas');
+      if (!sourceCanvas) {
+        showToast('មិនអាចទាញយករូបភាព QR បានទេ');
+        return;
+      }
+
+      const poster = document.createElement('canvas');
+      poster.width = 640;
+      poster.height = 800;
+      const ctx = poster.getContext('2d');
+
+      // Dark Espresso Background
+      ctx.fillStyle = '#120F0D';
+      ctx.fillRect(0, 0, poster.width, poster.height);
+
+      // Gold Frame
+      ctx.strokeStyle = '#E2A84B';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(24, 24, poster.width - 48, poster.height - 48);
+
+      // Header Text
+      ctx.fillStyle = '#E2A84B';
+      ctx.font = 'bold 44px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('BLACK COFFEE', poster.width / 2, 115);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 24px sans-serif';
+      ctx.fillText('SCAN QR CODE TO ORDER', poster.width / 2, 165);
+
+      // White QR Card
+      const qrSize = 380;
+      const qrX = (poster.width - qrSize) / 2;
+      const qrY = 210;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(qrX - 22, qrY - 22, qrSize + 44, qrSize + 44);
+
+      ctx.drawImage(sourceCanvas, qrX, qrY, qrSize, qrSize);
+
+      // Footer Text
+      ctx.fillStyle = '#D6D3D1';
+      ctx.font = '20px sans-serif';
+      ctx.fillText('ABA Pay • Telegram @bravith_phuong', poster.width / 2, 685);
+
+      const link = document.createElement('a');
+      link.download = 'Black-Coffee-QR-Code.png';
+      link.href = poster.toDataURL('image/png');
+      link.click();
+
+      showToast('បានទាញយក QR Code (PNG) រួចរាល់!');
+    }
+  </script>
+</body>
+</html>
